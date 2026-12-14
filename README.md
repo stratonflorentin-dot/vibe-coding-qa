@@ -12,7 +12,7 @@ To add it to another project, copy the `vibe-coding-qa` folder into that project
 
 [Download the skill bundle](https://github.com/stratonflorentin-dot/vibe-coding-qa/raw/refs/heads/main/vibe-coding-qa.zip)
 
-## Local Dashboard (v0.6.0)
+## Local Dashboard (v0.7.0)
 
 The optional dashboard runs the existing Python scanning engine through a local FastAPI API and a React interface. The CLI remains usable without installing dashboard dependencies.
 
@@ -23,13 +23,13 @@ The dashboard ships as a pip-installable package with the frontend **prebuilt**,
 Install with [pipx](https://pipx.pypa.io) (isolated) from the built wheel:
 
 ```bash
-pipx install vibe_coding_qa-0.6.0-py3-none-any.whl
+pipx install vibe_coding_qa-0.7.0-py3-none-any.whl
 ```
 
 or with pip inside a virtual environment:
 
 ```bash
-pip install vibe_coding_qa-0.6.0-py3-none-any.whl
+pip install vibe_coding_qa-0.7.0-py3-none-any.whl
 ```
 
 Then launch it — this starts the local server and opens your browser at `http://127.0.0.1:8756`:
@@ -40,7 +40,7 @@ vibe-coding-qa
 
 The standalone command-line engine is also installed, as `vcqa`. Notes:
 
-- The server binds to **loopback only** and refuses any non-loopback address. Local authentication is open when no credential or account is configured; configured authentication is enforced by the API.
+- The server binds to **loopback by default**. Local authentication is open when no credential or account is configured; configured authentication is enforced by the API. A single-team exposed deployment is supported as an explicit opt-in — see [Team / Hosted Deployment](docs/DEPLOYMENT.md).
 - Override the database location with `VCQA_DASHBOARD_DB`; set `VCQA_NO_BROWSER=1` to skip auto-opening the browser.
 - AI features are optional and off by default (set `VCQA_AI_API_KEY` to enable).
 
@@ -68,7 +68,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. The API is available at `http://127.0.0.1:8756/api/docs`. The default repository allowlist includes the current user's home directory and this project; set `VCQA_ALLOWED_REPO_ROOTS` to add other approved roots. The backend refuses non-loopback bind hosts because remote access has no authentication layer.
+Open `http://127.0.0.1:5173`. The API is available at `http://127.0.0.1:8756/api/docs`. The default repository allowlist includes the current user's home directory and this project; set `VCQA_ALLOWED_REPO_ROOTS` to add other approved roots. Non-loopback binds require `VCQA_ALLOW_REMOTE=1` and configured authentication; see [Team / Hosted Deployment](docs/DEPLOYMENT.md).
 
 AI is optional. Configure credentials in the backend process environment before starting it; they are never submitted from the browser or stored in SQLite:
 

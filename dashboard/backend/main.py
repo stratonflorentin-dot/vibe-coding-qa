@@ -14,7 +14,6 @@ Security posture:
 
 from __future__ import annotations
 
-import ipaddress
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -30,7 +29,7 @@ from . import __version__
 from .ai.provider import AIError
 from .api import ai, auth, dashboard, findings, intel, intelligence, repositories, scans, security, system
 from .api.deps import build_services
-from .config import Settings, get_settings
+from .config import Settings, get_settings, is_loopback_host
 from .security import ValidationError, safe_error
 from .accounts import PasswordPolicyError
 from .intelligence.exceptions import IntelligenceError
@@ -49,9 +48,10 @@ class SessionAuthMiddleware:
     so login can proceed. Pure ASGI so SSE responses are never buffered.
     """
 
-    def __init__(self, app, *, services):
+    def __init__(self, app, *, services, remote: bool = False):
         self.app = app
         self.services = services
+        self.remote = remote
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -67,6 +67,18 @@ class SessionAuthMiddleware:
         accounts = self.services.accounts
         mode = accounts.mode()
         if mode == "open":
+            if self.remote:
+                body = b'{"detail":"This remote deployment requires authentication. Configure VCQA_BASIC_AUTH or create an owner account before exposing the dashboard.","code":"setup_required"}'
+                await send({
+                    "type": "http.response.start",
+                    "status": 503,
+                    "headers": [
+                        (b"content-type", b"application/json"),
+                        (b"content-length", str(len(body)).encode("ascii")),
+                    ],
+                })
+                await send({"type": "http.response.body", "body": body})
+                return
             await self.app(scope, receive, send)
             return
 
@@ -112,9 +124,10 @@ class SameOriginGuard:
     that rewrites ``Host``.
     """
 
-    def __init__(self, app, *, allowed_origins):
+    def __init__(self, app, *, allowed_origins, trust_proxy: bool = False):
         self.app = app
         self.allowed = {origin.rstrip("/").lower() for origin in allowed_origins}
+        self.trust_proxy = trust_proxy
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -168,9 +181,10 @@ class SameOriginGuard:
         host = headers.get("host")
         if host:
             candidates.add(host.lower())
-        forwarded_host = headers.get("x-forwarded-host", "").split(",")[0].strip()
-        if forwarded_host:
-            candidates.add(forwarded_host.lower())
+        if self.trust_proxy:
+            forwarded_host = headers.get("x-forwarded-host", "").split(",")[0].strip()
+            if forwarded_host:
+                candidates.add(forwarded_host.lower())
         return parsed.netloc.lower() in candidates
 
 
@@ -188,23 +202,32 @@ class _SpaStaticFiles(StaticFiles):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings or get_settings()
-    try:
-        host_is_loopback = resolved.host.lower() == "localhost" or ipaddress.ip_address(resolved.host).is_loopback
-    except ValueError:
-        host_is_loopback = False
-    if not host_is_loopback:
-        raise ValueError("The dashboard API must bind to a loopback host; remote access requires authentication.")
+    host_is_loopback = is_loopback_host(resolved.host)
+    if not host_is_loopback and not resolved.allow_remote:
+        raise ValueError(
+            "The dashboard refuses non-loopback hosts unless VCQA_ALLOW_REMOTE=1 is set. "
+            "Remote mode also requires authentication and HTTPS via a reverse proxy."
+        )
     for origin in resolved.cors_origins:
         parsed_origin = urlsplit(origin)
-        try:
-            origin_is_loopback = parsed_origin.hostname == "localhost" or ipaddress.ip_address(
-                parsed_origin.hostname or ""
-            ).is_loopback
-        except ValueError:
-            origin_is_loopback = False
-        if parsed_origin.scheme not in ("http", "https") or not origin_is_loopback:
-            raise ValueError("Dashboard CORS origins must be localhost origins.")
+        origin_is_loopback = is_loopback_host(parsed_origin.hostname or "")
+        if parsed_origin.scheme not in ("http", "https") or not parsed_origin.hostname:
+            raise ValueError("Dashboard CORS origins must be absolute http(s) origins.")
+        if not origin_is_loopback and not (resolved.allow_remote and parsed_origin.scheme == "https"):
+            raise ValueError(
+                "Dashboard CORS origins must be localhost origins unless VCQA_ALLOW_REMOTE=1 "
+                "is set; remote origins must use HTTPS."
+            )
     services = build_services(resolved)
+    exposed = resolved.allow_remote
+    if exposed and services.accounts.mode() == "open":
+        services.scans.shutdown()
+        services.database.close()
+        raise ValueError(
+            "Exposed/remote mode requires authentication. Create the owner account locally with the "
+            "same database first, or set VCQA_BASIC_AUTH='user:password' before starting with "
+            "VCQA_ALLOW_REMOTE=1."
+        )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -240,13 +263,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Same-origin guard sits inside the auth gate: an unauthenticated request is
     # rejected first, then a cross-site mutation is refused (CSRF). It runs before
     # CORS so plain ``curl``/CLI callers without an Origin header are unaffected.
-    app.add_middleware(SameOriginGuard, allowed_origins=resolved.cors_origins)
+    app.add_middleware(
+        SameOriginGuard, allowed_origins=resolved.cors_origins, trust_proxy=resolved.trust_proxy
+    )
 
     # Added last on purpose: Starlette applies the most recently added middleware
     # outermost, so the auth gate protects every route (and CORS preflight). It is
     # inert in "open" mode and active once users exist or a credential is set, so
     # account mode is protected even without VCQA_BASIC_AUTH.
-    app.add_middleware(SessionAuthMiddleware, services=services)
+    app.add_middleware(SessionAuthMiddleware, services=services, remote=exposed)
 
     @app.exception_handler(ValidationError)
     async def _validation_error(_: Request, exc: ValidationError) -> JSONResponse:

@@ -24,10 +24,10 @@ Pricing is an assumption. Test willingness to pay before investing in billing in
 ## First 90 days
 
 1. **Weeks 1–2 — release & trust:** ship v0.6.0 (tag, wheel, release notes), MIT LICENSE, SECURITY
-   policy, draft legal pack reviewed by counsel.
-2. **Weeks 2–4 — unlock teams:** opt-in secure remote/team mode behind account auth + HTTPS reverse
-   proxy, non-localhost CORS allowlist, and a pricing page. Add checkout and entitlements after
-   confirming 3–5 teams will pay.
+   policy, draft legal pack; v0.7.0 adds opt-in exposed/team mode behind account auth + HTTPS
+   reverse proxy, non-localhost CORS allowlist, and pricing/landing page.
+2. **Weeks 2–4 — start charging:** confirm 3–5 teams will pay, then add checkout and entitlements;
+   keep the exposed deployment documented as single-team until billing and isolation exist.
 3. **Weeks 4–8 — meet buyers in their workflow:** GitHub Action, SARIF export, PR status checks,
    ZIP intake, server-side PDF, organization/team data isolation.
 4. **Weeks 8–12 — validate:** onboard 10 design partners, instrument activation (first scan within
