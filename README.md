@@ -266,7 +266,7 @@ Reports include:
 - **Findings** grouped by severity with file/line, message, suggestion, confidence, and auto-fixability
 - **Score explanation** with per-finding penalty breakdown
 
-Formats: Markdown (`vcqa-report.md`), JSON (`vcqa-report.json`), HTML (`vcqa-report.html` with escaped content).
+Formats: Markdown (`vcqa-report.md`), JSON (`vcqa-report.json`), HTML (`vcqa-report.html` with escaped content), and SARIF 2.1.0 (`vcqa-report.sarif`) for GitHub Code Scanning and other SARIF consumers. See [CI and GitHub Code Scanning](docs/CI.md) for a workflow example.
 
 ## Existing Skill CLI
 

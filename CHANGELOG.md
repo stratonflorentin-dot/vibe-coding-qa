@@ -10,6 +10,7 @@ All notable changes to the Vibe Coding QA engine are documented here.
 - Added HTTPS-only non-localhost CORS origins in exposed mode, trusted-proxy gating (`VCQA_TRUST_PROXY=1`) for forwarded client IP, HTTPS cookie detection and same-origin checks, and fail-closed behavior if authentication disappears at runtime.
 - Setup now accepts HTTP Basic for the bootstrap step, and the auth status endpoint reports remote/exposure state.
 - Added `docs/DEPLOYMENT.md` with reverse-proxy topology, environment reference, first-run owner bootstrap and operations guidance.
+- Added SARIF 2.1.0 report output (`vcqa-report.sarif`) with rule metadata, severity levels, repository-relative locations and stable partial fingerprints, plus `docs/CI.md` with a GitHub Code Scanning workflow.
 - Updated the README's loopback-only statements and added readiness review, pricing and legal foundation documents (MIT LICENSE, SECURITY.md, draft EULA/Terms/Privacy, pricing page and Pages workflow).
 
 ## [0.6.0] - 2026-11-17
