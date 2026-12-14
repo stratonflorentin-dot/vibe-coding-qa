@@ -124,13 +124,13 @@ export function AssistantLauncher() {
       onPointerCancel={endDrag}
       onClick={onClick}
     >
-      <span className="assistant-launcher-mascots">
-        <img src="/pet-badge.svg" alt="" aria-hidden="true" draggable={false} />
+      <span className="assistant-launcher-mark">
+        <img src="/vibe-mark.svg" alt="" aria-hidden="true" draggable={false} />
       </span>
       <span className="assistant-launcher-copy">
         <span className="assistant-launcher-eyebrow">Need a hand?</span>
         <span className="assistant-launcher-title">
-          Ask AI <MessageCircle className="h-4 w-4" />
+          Ask Vibe <MessageCircle className="h-4 w-4" />
         </span>
       </span>
     </Link>

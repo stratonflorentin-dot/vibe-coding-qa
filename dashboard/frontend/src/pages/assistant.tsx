@@ -105,19 +105,22 @@ export function AssistantPage() {
         created_at: new Date().toISOString(),
         metadata: {},
       };
-      setMessages((previous) => [...previous, question, response.message]);
-
-      response.message.metadata = {
-        ...response.message.metadata,
-        task_id: response.task_id,
-        confidence: response.confidence,
-        limitations: response.limitations,
-        status: response.status,
-        execution: response.execution,
-        provider: response.provider,
-        model: response.model,
-        latency_ms: response.latency_ms,
+      const assistantMessage: AIMessage = {
+        ...response.message,
+        metadata: {
+          ...response.message.metadata,
+          task_id: response.task_id,
+          confidence: response.confidence,
+          limitations: response.limitations,
+          status: response.status,
+          execution: response.execution,
+          provider: response.provider,
+          model: response.model,
+          latency_ms: response.latency_ms,
+          sources: response.sources,
+        },
       };
+      setMessages((previous) => [...previous, question, assistantMessage]);
 
       if (response.sources.length) {
         const sources = response.sources;
@@ -408,6 +411,10 @@ function MessageRow({
   sources?: Array<Record<string, unknown>>;
 }) {
   const isAssistant = message.role === "assistant" || message.role === "ai";
+  const storedSources = Array.isArray(message.metadata.sources)
+    ? (message.metadata.sources as Array<Record<string, unknown>>)
+    : [];
+  const visibleSources = sources ?? storedSources;
   return (
     <div className={cn("flex", isAssistant ? "justify-start" : "justify-end")}>
       <div
@@ -436,13 +443,13 @@ function MessageRow({
             ) : null}
           </div>
         ) : null}
-        {sources && sources.length ? (
+        {visibleSources.length ? (
           <div className="mt-2 border-t pt-2">
             <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               Sources
             </p>
             <ul className="mt-1 space-y-0.5">
-              {sources.map((source, index) => (
+              {visibleSources.map((source, index) => (
                 <li key={index} className="truncate text-xs text-muted-foreground">
                   {sourceLabel(source)}
                 </li>

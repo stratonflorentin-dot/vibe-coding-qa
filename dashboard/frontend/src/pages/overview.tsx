@@ -93,19 +93,24 @@ export function OverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Overview"
+        title="Workspace overview"
         description={
           activeRepository
-            ? `Health and history for ${activeRepository.name}.`
-            : "Health and history across every registered repository."
+            ? `Health and assessment history for ${activeRepository.name}.`
+            : `${repositories.length} ${repositories.length === 1 ? "project" : "projects"} in this workspace, based on persisted assessment results.`
         }
         actions={
-          <Button asChild size="sm">
-            <Link to="/scans/new">
-              <Radar />
-              New scan
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link to="/repositories">Add project</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link to="/scans/new">
+                <Radar />
+                Run quality check
+              </Link>
+            </Button>
+          </div>
         }
       />
 
@@ -167,7 +172,11 @@ export function OverviewPage() {
         <StatCard
           label="Open findings"
           value={formatCount(overview.data?.summary.total_open)}
-          hint="Across all repositories, excluding triaged items."
+          hint={
+            activeRepository
+              ? `Open findings in ${activeRepository.name}, excluding triaged items.`
+              : "Across all repositories, excluding triaged items."
+          }
           icon={Activity}
         />
       </div>
@@ -327,6 +336,7 @@ export function OverviewPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Repository</TableHead>
+                  <TableHead>Stack</TableHead>
                   <TableHead>Score</TableHead>
                   <TableHead>Gate</TableHead>
                   <TableHead>Critical / High</TableHead>
@@ -347,6 +357,11 @@ export function OverviewPage() {
                         {row.main_language ? String(row.main_language) : "unknown language"}
                       </p>
                     </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {row.framework_count
+                        ? `${formatCount(row.framework_count as number)} detected`
+                        : "No framework detected"}
+                    </TableCell>
                     <TableCell className={cn("font-semibold tabular-nums", scoreColor(row.score as number | null))}>
                       {formatScore(row.score as number | null)}
                     </TableCell>
@@ -365,7 +380,7 @@ export function OverviewPage() {
                 ))}
                 {!(overview.data?.repository_health ?? []).length ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
+                    <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">
                       No repositories registered yet.
                     </TableCell>
                   </TableRow>

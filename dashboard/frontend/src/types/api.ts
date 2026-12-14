@@ -440,6 +440,21 @@ export interface IntelligenceTask {
   tool_calls: Array<{ id: number; tool_name: string; argument_names: string; status: string; created_at: string }>;
 }
 
+export interface IntelligenceTasksResponse {
+  items: IntelligenceTask[];
+  total: number;
+  limit: number;
+}
+
+export interface IntelligenceHealth {
+  configured: boolean;
+  providers: number;
+  models: number;
+  tasks: number;
+  model_executions: number;
+  operations: string[];
+}
+
 export interface Remediation {
   id: number;
   finding_id: number | null;

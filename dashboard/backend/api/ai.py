@@ -51,9 +51,25 @@ def chat(payload: AIChatRequest, services: ServicesDep, user: AnalystDep) -> dic
     message = services.store.list_messages(conversation_id)[-1] if conversation_id else {
         "id": 0, "role": "assistant", "content": result.summary, "created_at": "", "metadata": {}
     }
+    sources = [item.model_dump() for item in result.evidence]
+    metadata = {
+        **(message.get("metadata") or {}),
+        "task_id": result.task_id,
+        "confidence": result.confidence.value,
+        "limitations": result.limitations,
+        "status": result.status.value,
+        "execution": result.execution_kind.value,
+        "provider": result.provider,
+        "model": result.model,
+        "latency_ms": result.latency_ms,
+        "sources": sources,
+    }
+    if message.get("id"):
+        services.store.update_message_metadata(message["id"], metadata)
+    message["metadata"] = metadata
     return {"conversation_id": conversation_id or 0, "message": message,
             "configured": bool(result.provider),
-            "sources": [item.model_dump() for item in result.evidence],
+            "sources": sources,
             "task_id": result.task_id, "confidence": result.confidence.value,
             "limitations": result.limitations, "status": result.status.value,
             "execution": result.execution_kind.value, "provider": result.provider, "model": result.model,

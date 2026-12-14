@@ -3,7 +3,6 @@ import { Outlet, useLocation } from "react-router-dom";
 
 import { ErrorBoundary } from "@/components/common/error-boundary";
 import { AssistantLauncher } from "@/components/layout/assistant-launcher";
-import { SplashScreen } from "@/components/layout/splash-screen";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -16,7 +15,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
   return (
     <TooltipProvider delayDuration={200}>
-      <SplashScreen />
       <div className="app-gradient flex h-full min-h-screen bg-background">
         <aside className="hidden w-64 shrink-0 border-r border-sidebar-border bg-sidebar lg:block">
           <div className="sticky top-0 h-screen">

@@ -1,10 +1,8 @@
 # Vibe Coding QA
 
-<p align="center">
-  <img src="phone-mascots.gif" alt="Looping cartoon of Mario and Luigi in red and green outfits" width="560">
-</p>
+Independent software quality intelligence for evidence-based engineering.
 
-A Claude Code skill and Python engine for taking product ideas and AI-assisted web projects from research to a safer, evidence-based launch. It helps assess product opportunities before building, then **inspect real repositories, run automated security and quality checks, map findings to file and line numbers, suggest or apply fixes, rerun tests, and block release** when critical issues remain.
+Vibe Coding QA combines a reusable engineering skill, a Python scanning engine and a local dashboard. It assesses real repositories, records security and quality findings with source locations, and supports human-reviewed remediation with backup and rollback controls. Deterministic scans and verification remain authoritative; AI output is advisory.
 
 ## Install
 
@@ -14,24 +12,24 @@ To add it to another project, copy the `vibe-coding-qa` folder into that project
 
 [Download the skill bundle](https://github.com/stratonflorentin-dot/vibe-coding-qa/raw/refs/heads/main/vibe-coding-qa.zip)
 
-## Local Dashboard (v0.5.0)
+## Local Dashboard (v0.6.0)
 
 The optional dashboard runs the existing Python scanning engine through a local FastAPI API and a React interface. The CLI remains usable without installing dashboard dependencies.
 
 ### Run it as a local app (recommended)
 
-The dashboard ships as a pip-installable package with the frontend **prebuilt**, so users need **only Python 3.10+** — no Node, no cloning. Each person runs their own copy and **all data stays on their machine**: a local SQLite database at `~/.vibe-coding-qa/vcqa.sqlite3`. Nothing is ever sent to a server.
+The dashboard ships as a pip-installable package with the frontend **prebuilt**, so users need **only Python 3.10+** — no Node, no cloning. The default database is a local SQLite file at `~/.vibe-coding-qa/vcqa.sqlite3`. Data stays on the host except when an operator explicitly configures an external AI provider or security worker.
 
 Install with [pipx](https://pipx.pypa.io) (isolated) from the built wheel:
 
 ```bash
-pipx install vibe_coding_qa-0.5.0-py3-none-any.whl
+pipx install vibe_coding_qa-0.6.0-py3-none-any.whl
 ```
 
 or with pip inside a virtual environment:
 
 ```bash
-pip install vibe_coding_qa-0.5.0-py3-none-any.whl
+pip install vibe_coding_qa-0.6.0-py3-none-any.whl
 ```
 
 Then launch it — this starts the local server and opens your browser at `http://127.0.0.1:8756`:
@@ -42,7 +40,7 @@ vibe-coding-qa
 
 The standalone command-line engine is also installed, as `vcqa`. Notes:
 
-- The server binds to **loopback only** and refuses any non-loopback address, so it is never reachable from outside the machine. No login is needed locally.
+- The server binds to **loopback only** and refuses any non-loopback address. Local authentication is open when no credential or account is configured; configured authentication is enforced by the API.
 - Override the database location with `VCQA_DASHBOARD_DB`; set `VCQA_NO_BROWSER=1` to skip auto-opening the browser.
 - AI features are optional and off by default (set `VCQA_AI_API_KEY` to enable).
 
@@ -84,7 +82,7 @@ python -m dashboard.backend
 
 Scans persist in `dashboard/data/vcqa.sqlite3`. Docker test execution is disabled by default and requires both operator enablement in Settings and explicit per-scan permission. The backend never pulls images or installs repository dependencies.
 
-The dashboard includes persisted overview metrics, repositories, real scan jobs and SSE events, scan comparison, findings and triage, static architecture and dependency views, AI chat/reviews/remediation proposals, reports, scan/AI settings, account authentication with RBAC, and an optional Security Lab. Limitations: architecture relationships are static-analysis evidence rather than a runtime graph; reports can be printed to PDF by the browser but do not currently have server-side PDF generation; GitHub pull-request/CI integrations and SARIF export are not implemented. AI output remains advisory and never controls the release gate.
+The dashboard includes persisted overview metrics, repositories, real scan jobs and SSE events, scan comparison, findings and triage, static architecture and dependency views, AI chat/reviews/remediation proposals, reports, scan/AI settings, account authentication with RBAC, persisted Vibe Intelligence tasks and an optional Security Lab. Limitations: architecture relationships are static-analysis evidence rather than a runtime graph; reports can be printed to PDF by the browser but do not currently have server-side PDF generation; ZIP intake, GitHub App/pull-request/CI integrations, SARIF export, a Reality Engine scenario runner and a release centre are not implemented. AI output remains advisory and never controls the release gate.
 
 ### Optional Security Lab
 
@@ -308,29 +306,9 @@ The skill CLI loads reference files from `.claude/skills/vibe-coding-qa/referenc
 
 The skill records what was actually verified and flags unknowns. Its regulatory checklists are not legal advice or compliance certification; confirm current requirements with official sources and qualified specialists.
 
-## Mascot animation
+## License, security and commercial use
 
-The looping cartoon GIF is generated with Python and Pillow. Recreate it from the repository root with:
-
-```sh
-python -m pip install pillow
-python scripts/generate_mascots.py
-```
-
-## Boot splash and theme
-
-The dashboard opens on a short Mario/Luigi-style boot splash that states the
-inspiration in the UI: **inspired by Mario & Luigi — an independent fan-made
-tribute, not affiliated with Nintendo.**
-
-The splash plays a boot theme. No third-party music is bundled: the default is
-an original 8-bit fanfare synthesized in the browser with the Web Audio API
-(`dashboard/frontend/src/lib/chiptune.ts`), written for this project rather than
-a rendition of any existing game theme. To use a different track, place a file
-you have the rights to publish at `dashboard/frontend/public/audio/boot-theme.mp3`
-and it is used instead. Visitors can silence the theme from the splash, and the
-choice is remembered.
-
-Browsers mute audio until the page has been interacted with. When autoplay is
-refused the splash shows a "Tap to play the boot theme" control instead of
-failing silently.
+- The Community edition is licensed under the [MIT License](LICENSE).
+- Report vulnerabilities privately according to the [Security Policy](SECURITY.md).
+- The open-core plan, planned Team/Cloud tiers and go-to-market approach are in [docs/PRICING.md](docs/PRICING.md); a static pricing page lives in [site/index.html](site/index.html).
+- Draft commercial terms are in [docs/legal/](docs/legal/) (EULA, Terms, Privacy). They are templates with placeholders and must be reviewed by qualified counsel before accepting paying customers.

@@ -7,6 +7,7 @@ import { AssistantPage } from "@/pages/assistant";
 import { DependenciesPage } from "@/pages/dependencies";
 import { FindingDetailPage } from "@/pages/finding-detail";
 import { FindingsPage } from "@/pages/findings";
+import { IntelligencePage } from "@/pages/intelligence";
 import { NewScanPage } from "@/pages/new-scan";
 import { NotFoundPage } from "@/pages/not-found";
 import { OverviewPage } from "@/pages/overview";
@@ -39,6 +40,7 @@ export function App() {
             <Route path="/architecture" element={<ArchitecturePage />} />
             <Route path="/dependencies" element={<DependenciesPage />} />
             <Route path="/assistant" element={<AssistantPage />} />
+            <Route path="/intelligence" element={<IntelligencePage />} />
             <Route path="/remediations" element={<RemediationsPage />} />
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/settings" element={<SettingsPage />} />

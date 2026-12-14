@@ -31,6 +31,14 @@ export function FindingDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [aiUnavailable, setAiUnavailable] = useState(false);
   const [aiAnswer, setAiAnswer] = useState<string | null>(null);
+  const [aiMetadata, setAiMetadata] = useState<{
+    taskId: number | null;
+    confidence: string | null;
+    status: string | null;
+    execution: string | null;
+    evidence: Array<Record<string, unknown>>;
+    limitations: string[];
+  } | null>(null);
   const [proposalId, setProposalId] = useState<number | null>(null);
   const aiDisabled = aiUnavailable || health?.ai_configured !== true;
   const showAiUnavailable = aiUnavailable || health?.ai_configured === false;
@@ -64,6 +72,14 @@ export function FindingDetailPage() {
         repository_id: data.repository_id,
         message: `Explain finding ${data.rule} at ${data.file}:${data.line}. Use the stored scan evidence and distinguish confirmed facts from hypotheses.`,
       });
+      setAiMetadata({
+        taskId: response.task_id ?? null,
+        confidence: response.confidence ?? null,
+        status: response.status ?? null,
+        execution: response.execution ?? null,
+        evidence: response.sources,
+        limitations: response.limitations ?? [],
+      });
       if (!response.configured) {
         setAiUnavailable(true);
       } else {
@@ -81,13 +97,22 @@ export function FindingDetailPage() {
     setError(null);
     try {
       const response = await api.ai.reviewFinding(id, "analyst");
+      setAiMetadata({
+        taskId: response.task_id ?? null,
+        confidence: response.confidence ?? null,
+        status: response.status ?? null,
+        execution: response.execution ?? null,
+        evidence: response.evidence ?? [],
+        limitations: response.limitations ?? [],
+      });
+      const text = response.content.text;
+      if (typeof text === "string" && text) setAiAnswer(text);
       if (!response.configured) {
         setAiUnavailable(true);
       } else if (response.error) {
         setError(response.error);
       } else {
-        const text = response.content.text;
-        setAiAnswer(typeof text === "string" ? text : JSON.stringify(response.content, null, 2));
+        if (typeof text !== "string") setAiAnswer(JSON.stringify(response.content, null, 2));
         await finding.reload(true);
       }
     } catch (caught) {
@@ -223,7 +248,10 @@ export function FindingDetailPage() {
                 {aiAnswer ? (
                   <Card>
                     <CardHeader><CardTitle className="flex items-center gap-2"><Bot className="h-4 w-4" />AI analysis</CardTitle><CardDescription>Advisory model output. It does not change severity or the release gate.</CardDescription></CardHeader>
-                    <CardContent><Markdown text={aiAnswer} /></CardContent>
+                    <CardContent className="space-y-3">
+                      <Markdown text={aiAnswer} />
+                      {aiMetadata ? <AiReviewMetadata metadata={aiMetadata} /> : null}
+                    </CardContent>
                   </Card>
                 ) : data.latest_ai_review?.content ? (
                   <Card>
@@ -285,6 +313,60 @@ export function FindingDetailPage() {
           </div>
         ) : null}
       </DataState>
+    </div>
+  );
+}
+
+interface AiReviewMetadataValue {
+  taskId: number | null;
+  confidence: string | null;
+  status: string | null;
+  execution: string | null;
+  evidence: Array<Record<string, unknown>>;
+  limitations: string[];
+}
+
+/** Traceability footer for advisory AI output: task, confidence, execution, evidence and limits. */
+function AiReviewMetadata({ metadata }: { metadata: AiReviewMetadataValue }) {
+  const hasDetails =
+    metadata.taskId !== null ||
+    metadata.confidence ||
+    metadata.status ||
+    metadata.execution ||
+    metadata.evidence.length > 0 ||
+    metadata.limitations.length > 0;
+  if (!hasDetails) return null;
+  return (
+    <div className="space-y-2 border-t pt-3 text-xs text-muted-foreground">
+      <p>
+        {metadata.taskId !== null ? `Task #${metadata.taskId} · ` : ""}
+        confidence {metadata.confidence ?? "unknown"}
+        {metadata.status ? ` · ${metadata.status}` : ""}
+        {metadata.execution ? ` · ${metadata.execution}` : ""}
+      </p>
+      {metadata.limitations.length > 0 ? (
+        <ul className="list-disc space-y-0.5 pl-4">
+          {metadata.limitations.map((item, index) => (
+            <li key={`${index}-${item}`}>{item}</li>
+          ))}
+        </ul>
+      ) : null}
+      {metadata.evidence.length > 0 ? (
+        <div>
+          <p className="font-medium uppercase tracking-wide">Evidence used</p>
+          <ul className="mt-1 space-y-0.5">
+            {metadata.evidence.map((item, index) => (
+              <li key={index} className="truncate">
+                {typeof item.title === "string" || typeof item.title === "number"
+                  ? String(item.title)
+                  : typeof item.file === "string" || typeof item.path === "string"
+                    ? String(item.file ?? item.path)
+                    : JSON.stringify(item)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }

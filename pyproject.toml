@@ -1,12 +1,14 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "vibe-coding-qa"
-version = "0.5.1"
+version = "0.6.0"
 description = "Local static-analysis QA dashboard for AI-assisted web products - runs on your machine, your data stays on your PC."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.115,<1",
@@ -21,6 +23,12 @@ dependencies = [
 vibe-coding-qa = "dashboard.launcher:main"
 # The standalone command-line analysis engine.
 vcqa = "vibe_coding_qa.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/stratonflorentin-dot/vibe-coding-qa"
+Repository = "https://github.com/stratonflorentin-dot/vibe-coding-qa"
+Issues = "https://github.com/stratonflorentin-dot/vibe-coding-qa/issues"
+Changelog = "https://github.com/stratonflorentin-dot/vibe-coding-qa/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 include = ["vibe_coding_qa*", "dashboard*", "security_worker*"]
