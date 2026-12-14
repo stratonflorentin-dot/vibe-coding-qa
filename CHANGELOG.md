@@ -2,6 +2,16 @@
 
 All notable changes to the Vibe Coding QA engine are documented here.
 
+## [0.8.0] - 2026-12-14
+
+### Agent and CI integrations
+
+- Added `vcqa-mcp`, a read-only MCP stdio server exposing `vcqa_scan` (release gate, score, module status and bounded findings) to coding agents; it never clones repos, runs project code, applies fixes or calls AI.
+- Added `--fail-on gate|critical|high|medium|low|info` to `scan` and `gate` so CI/pre-commit can fail on a severity threshold while the default authoritative gate exit codes remain unchanged.
+- Added a root composite GitHub Action (`action.yml`) and `.pre-commit-hooks.yaml`.
+- Added `docs/MCP.md`, and expanded `docs/CI.md` with the action and threshold usage.
+- Added `docs/MARKET_VALIDATION.md` and `docs/COMPETITIVE_ANALYSIS.md` with cited market demand evidence, a real head-to-head sample comparison against vibeaudit, and a 30/60/90-day plan.
+
 ## [0.7.0] - 2026-12-14
 
 ### Team / hosted deployment mode

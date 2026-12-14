@@ -12,7 +12,7 @@ To add it to another project, copy the `vibe-coding-qa` folder into that project
 
 [Download the skill bundle](https://github.com/stratonflorentin-dot/vibe-coding-qa/raw/refs/heads/main/vibe-coding-qa.zip)
 
-## Local Dashboard (v0.7.0)
+## Local Dashboard (v0.8.0)
 
 The optional dashboard runs the existing Python scanning engine through a local FastAPI API and a React interface. The CLI remains usable without installing dashboard dependencies.
 
@@ -23,13 +23,13 @@ The dashboard ships as a pip-installable package with the frontend **prebuilt**,
 Install with [pipx](https://pipx.pypa.io) (isolated) from the built wheel:
 
 ```bash
-pipx install vibe_coding_qa-0.7.0-py3-none-any.whl
+pipx install vibe_coding_qa-0.8.0-py3-none-any.whl
 ```
 
 or with pip inside a virtual environment:
 
 ```bash
-pip install vibe_coding_qa-0.7.0-py3-none-any.whl
+pip install vibe_coding_qa-0.8.0-py3-none-any.whl
 ```
 
 Then launch it — this starts the local server and opens your browser at `http://127.0.0.1:8756`:
@@ -267,6 +267,15 @@ Reports include:
 - **Score explanation** with per-finding penalty breakdown
 
 Formats: Markdown (`vcqa-report.md`), JSON (`vcqa-report.json`), HTML (`vcqa-report.html` with escaped content), and SARIF 2.1.0 (`vcqa-report.sarif`) for GitHub Code Scanning and other SARIF consumers. See [CI and GitHub Code Scanning](docs/CI.md) for a workflow example.
+
+### CI, pre-commit and coding-agent integrations
+
+- `vcqa gate --repo . --no-execution --fail-on high` exits non-zero on any finding at or above the
+  chosen severity (`critical`, `high`, `medium`, `low`, `info`) instead of returning `NOT VERIFIED`
+  when tests are not executed. Without `--fail-on`, the authoritative gate exit codes are unchanged.
+- Root [`action.yml`](action.yml) is a composite GitHub Action and [`.pre-commit-hooks.yaml`](.pre-commit-hooks.yaml) is a pre-commit hook. See [CI.md](docs/CI.md).
+- `vcqa-mcp` (or `python -m vibe_coding_qa.mcp_server`) runs a read-only MCP stdio server exposing
+  `vcqa_scan` to coding agents. See [docs/MCP.md](docs/MCP.md).
 
 ## Existing Skill CLI
 

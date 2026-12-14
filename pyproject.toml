@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vibe-coding-qa"
-version = "0.7.0"
+version = "0.8.0"
 description = "Local static-analysis QA dashboard for AI-assisted web products - runs on your machine, your data stays on your PC."
 readme = "README.md"
 license = "MIT"
@@ -23,6 +23,8 @@ dependencies = [
 vibe-coding-qa = "dashboard.launcher:main"
 # The standalone command-line analysis engine.
 vcqa = "vibe_coding_qa.cli:main"
+# MCP stdio server for coding agents.
+vcqa-mcp = "vibe_coding_qa.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/stratonflorentin-dot/vibe-coding-qa"

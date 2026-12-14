@@ -3,6 +3,37 @@
 Use the `vcqa` CLI in CI to block pull requests on critical/high findings and publish results to
 GitHub Code Scanning through SARIF.
 
+## Use the GitHub Action
+
+The repository root is a composite action:
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v4
+  - uses: stratonflorentin-dot/vibe-coding-qa@v0.8.0
+    with:
+      fail-on: high
+      output: vcqa-reports
+  - uses: github/codeql-action/upload-sarif@v3
+    if: always()
+    with:
+      sarif_file: vcqa-reports/vcqa-report.sarif
+```
+
+`fail-on` accepts `high`, `critical`, `medium`, `low`, `info` (finding threshold) or `gate` (the
+authoritative release gate). Use a pre-commit hook from the same repository:
+
+```yaml
+repos:
+  - repo: https://github.com/stratonflorentin-dot/vibe-coding-qa
+    rev: v0.8.0
+    hooks:
+      - id: vcqa
+```
+
 ## Install and run
 
 Install the wheel (or `pip install .` from a checkout), then run a static gate. Test execution is
@@ -12,6 +43,9 @@ tests are not executed.
 ```bash
 vcqa gate --repo . --no-execution --output vcqa-reports
 ```
+
+Use `--fail-on high` (or another severity) when you want CI to fail only on findings without
+executing tests; otherwise the gate returns exit code 3 (`NOT VERIFIED`) when tests are skipped.
 
 The command writes `vcqa-reports/vcqa-report.{md,json,html,sarif}` and exits with:
 

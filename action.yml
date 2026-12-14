@@ -1,0 +1,20 @@
+name: Vibe Coding QA
+description: Run the deterministic Vibe Coding QA release gate and emit SARIF.
+inputs:
+  fail-on:
+    description: "Gate (default) or severity threshold: critical, high, medium, low, info."
+    required: false
+    default: high
+  output:
+    description: Directory for reports (Markdown, JSON, HTML, SARIF).
+    required: false
+    default: vcqa-reports
+runs:
+  using: composite
+  steps:
+    - name: Install Vibe Coding QA
+      shell: bash
+      run: python -m pip install "${{ github.action_path }}"
+    - name: Run static release gate
+      shell: bash
+      run: vcqa gate --repo . --no-execution --fail-on "${{ inputs.fail-on }}" --output "${{ inputs.output }}"
