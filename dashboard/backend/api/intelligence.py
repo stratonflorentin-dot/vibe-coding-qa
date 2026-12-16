@@ -8,6 +8,7 @@ security analyst. The health/provider endpoints never return secrets.
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request
+from fastapi import Query
 
 from ..intelligence.contracts import IntelligenceRequest
 from .deps import get_services, require_analyst, require_viewer
@@ -31,6 +32,19 @@ def providers(request: Request) -> dict:
 def models(request: Request) -> dict:
     require_viewer(request)
     return {"models": get_services(request).intelligence.models()}
+
+
+@router.get("/tasks")
+def list_tasks(
+    request: Request,
+    project_id: int | None = Query(default=None, ge=1),
+    limit: int = Query(default=50, ge=1, le=100),
+) -> dict:
+    require_viewer(request)
+    services = get_services(request)
+    if project_id is not None:
+        services.repositories.require(project_id)
+    return services.intelligence.list_tasks(project_id=project_id, limit=limit)
 
 
 @router.post("/tasks")

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vibe Coding QA">
+  <rect width="64" height="64" rx="16" fill="#2563eb"/>
+  <path d="M12 15h12l10 24 8-18h12L36 53h-9z" fill="#f8fafc"/>
+  <path d="m44 25 5 5 10-12" fill="none" stroke="#22d3ee" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+</svg>

@@ -18,6 +18,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from ..accounts import SESSION_TTL_SECONDS
+from ..config import is_loopback_host
 from ..security import ValidationError
 from ..services.accounts_service import AccountError, RateLimited
 from ..sessions import COOKIE_NAME, auth_credential, make_token
@@ -62,8 +63,11 @@ class PasswordIn(BaseModel):
 
 # --------------------------------------------------------------------- helpers
 def _request_is_https(request: Request) -> bool:
-    forwarded = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
-    return forwarded == "https" or request.url.scheme == "https"
+    if get_services(request).settings.trust_proxy:
+        forwarded = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+        if forwarded:
+            return forwarded == "https"
+    return request.url.scheme == "https"
 
 
 def _set_session(request: Request, response: Response, token: str) -> None:
@@ -77,10 +81,18 @@ def _status_payload(request: Request) -> dict:
     accounts = get_services(request).accounts
     mode = accounts.mode()
     user = current_user(request) if mode == "accounts" else None
+    remote = accounts.settings.allow_remote or not is_loopback_host(accounts.settings.host)
+    if mode == "accounts":
+        authenticated = user is not None
+    elif mode == "credential":
+        authenticated = _legacy_authenticated(request)
+    else:
+        authenticated = not remote
     return {
         "mode": mode,
-        "auth_required": accounts.auth_required(),
-        "authenticated": (user is not None) if mode == "accounts" else (mode != "accounts"),
+        "remote": remote,
+        "auth_required": accounts.auth_required() or remote,
+        "authenticated": authenticated,
         "needs_setup": accounts.needs_setup(),
         "user": user,
     }
@@ -101,9 +113,11 @@ def _legacy_authenticated(request: Request) -> bool:
     credential = auth_credential()
     if not credential:
         return True
-    from ..sessions import valid_token
+    from ..sessions import check_basic, valid_token
 
-    return valid_token(credential, request.cookies.get(COOKIE_NAME))
+    return valid_token(credential, request.cookies.get(COOKIE_NAME)) or check_basic(
+        credential, request.headers.get("authorization")
+    )
 
 
 @router.post("/api/auth/setup")
@@ -111,6 +125,13 @@ def setup(payload: SetupIn, request: Request, response: Response) -> dict:
     accounts = get_services(request).accounts
     if not accounts.needs_setup():
         raise HTTPException(status_code=409, detail="Setup has already been completed.")
+    if accounts.mode() == "open" and (
+        accounts.settings.allow_remote or not is_loopback_host(accounts.settings.host)
+    ):
+        raise HTTPException(
+            status_code=503,
+            detail="Remote mode requires authentication. Set VCQA_BASIC_AUTH before running setup remotely.",
+        )
     # On a public (credential) install, only the holder of the legacy credential
     # may claim ownership; a localhost-open install may set up freely.
     if accounts.mode() == "credential" and not _legacy_authenticated(request):

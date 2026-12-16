@@ -2,13 +2,45 @@
 
 All notable changes to the Vibe Coding QA engine are documented here.
 
+## [0.8.0] - 2026-12-14
+
+### Agent and CI integrations
+
+- Added `vcqa-mcp`, a read-only MCP stdio server exposing `vcqa_scan` (release gate, score, module status and bounded findings) to coding agents; it never clones repos, runs project code, applies fixes or calls AI.
+- Added `--fail-on gate|critical|high|medium|low|info` to `scan` and `gate` so CI/pre-commit can fail on a severity threshold while the default authoritative gate exit codes remain unchanged.
+- Added a root composite GitHub Action (`action.yml`) and `.pre-commit-hooks.yaml`.
+- Added `docs/MCP.md`, and expanded `docs/CI.md` with the action and threshold usage.
+- Added `docs/MARKET_VALIDATION.md` and `docs/COMPETITIVE_ANALYSIS.md` with cited market demand evidence, a real head-to-head sample comparison against vibeaudit, and a 30/60/90-day plan.
+
+## [0.7.0] - 2026-12-14
+
+### Team / hosted deployment mode
+
+- Added explicit opt-in exposed mode (`VCQA_ALLOW_REMOTE=1`). Non-loopback binds are refused without it, and exposed mode refuses to start until authentication (owner account or `VCQA_BASIC_AUTH`) is configured.
+- Added HTTPS-only non-localhost CORS origins in exposed mode, trusted-proxy gating (`VCQA_TRUST_PROXY=1`) for forwarded client IP, HTTPS cookie detection and same-origin checks, and fail-closed behavior if authentication disappears at runtime.
+- Setup now accepts HTTP Basic for the bootstrap step, and the auth status endpoint reports remote/exposure state.
+- Added `docs/DEPLOYMENT.md` with reverse-proxy topology, environment reference, first-run owner bootstrap and operations guidance.
+- Added SARIF 2.1.0 report output (`vcqa-report.sarif`) with rule metadata, severity levels, repository-relative locations and stable partial fingerprints, plus `docs/CI.md` with a GitHub Code Scanning workflow.
+- Updated the README's loopback-only statements and added readiness review, pricing and legal foundation documents (MIT LICENSE, SECURITY.md, draft EULA/Terms/Privacy, pricing page and Pages workflow).
+
+## [0.6.0] - 2026-11-17
+
+### Dashboard and intelligence
+
+- Introduced a professional Vibe Coding QA identity and removed the animated splash and game-inspired interface from the active dashboard.
+- Added grouped product navigation that distinguishes implemented routes from capabilities still under development.
+- Added persisted Vibe Intelligence task history with real model-execution and tool-call metadata.
+- Prevented advisory-only remediation proposals without an applicable diff from entering the approval flow; the backend remains authoritative and revalidates patches before applying them.
+- Documented current product limitations, including the absence of a Reality Engine scenario runner, ZIP intake, GitHub App integration and release centre.
+- Fixed the finding detail page so it typechecks and builds, adding a traceability footer for AI review output (task, confidence, execution, evidence and limitations).
+- Added release and commercial foundations: MIT LICENSE, SECURITY.md, draft EULA/terms/privacy documents, an open-core pricing and go-to-market plan, a static pricing page, and a GitHub Pages workflow.
+
 ## [0.5.1] - 2026-11-10
 
 ### Dashboard
 
-- Added a cinematic boot splash: the Mario/Luigi mascots reveal with a spinning halo and a light glint before the dashboard loads. It plays on each app open, is dismissible, and respects `prefers-reduced-motion`.
 - Packaged for pip/pipx: `pipx install vibe-coding-qa` then run `vibe-coding-qa` to launch the local dashboard (the frontend ships prebuilt, so no Node is needed). The database defaults to a per-user location (`~/.vibe-coding-qa`); added a browser-opening launcher and a `vcqa` CLI entry point.
-- Refreshed the interface: indigo/violet accent, restyled buttons with hover lift and glow, deeper cards, a circular Mario/Luigi logo, and a draggable "Ask AI" launcher.
+- Refreshed the interface with an indigo/violet accent, deeper cards and a draggable "Ask AI" launcher.
 - Performance: the repository profile is persisted at scan time and cached, so the Architecture and Dependencies pages load instantly instead of re-walking the working tree on every request.
 
 ## [0.5.0] - 2026-11-08
@@ -23,7 +55,7 @@ All notable changes to the Vibe Coding QA engine are documented here.
 
 ### Notes and limitations
 
-- The dashboard has no authentication and must remain local. GitHub pull-request/CI integration, SARIF export, server-side PDF output, and verified post-patch rescans are not included in this release.
+- The dashboard binds to loopback by default. GitHub pull-request/CI integration, SARIF export, server-side PDF output, and verified post-patch rescans are not included in this release.
 - Docker integration behavior still requires a successful run of the dedicated CI job; local test execution was not part of this change's verification.
 
 ## [0.4.0] - 2026-11-08

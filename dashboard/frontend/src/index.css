@@ -13,7 +13,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 224 71% 4%;
 
-    --primary: 256 72% 54%;
+    --primary: 221 83% 53%;
     --primary-foreground: 210 20% 98%;
 
     --secondary: 220 14% 96%;
@@ -30,7 +30,7 @@
 
     --border: 220 13% 91%;
     --input: 220 13% 91%;
-    --ring: 256 72% 54%;
+    --ring: 221 83% 53%;
 
     --sidebar: 220 20% 98%;
     --sidebar-foreground: 224 71% 4%;
@@ -56,16 +56,16 @@
   }
 
   .dark {
-    --background: 224 71% 4%;
+    --background: 222 47% 8%;
     --foreground: 210 20% 98%;
 
-    --card: 224 47% 8%;
+    --card: 220 39% 13%;
     --card-foreground: 210 20% 98%;
 
-    --popover: 224 47% 8%;
+    --popover: 220 39% 13%;
     --popover-foreground: 210 20% 98%;
 
-    --primary: 256 84% 66%;
+    --primary: 217 91% 60%;
     --primary-foreground: 210 20% 98%;
 
     --secondary: 222 33% 14%;
@@ -82,13 +82,13 @@
 
     --border: 222 28% 18%;
     --input: 222 28% 20%;
-    --ring: 256 84% 72%;
+    --ring: 217 91% 60%;
 
-    --sidebar: 224 55% 6%;
+    --sidebar: 222 47% 8%;
     --sidebar-foreground: 210 20% 96%;
     --sidebar-accent: 222 33% 14%;
     --sidebar-accent-foreground: 210 20% 98%;
-    --sidebar-border: 222 28% 16%;
+    --sidebar-border: 216 30% 23%;
 
     --severity-critical: 0 72% 58%;
     --severity-high: 24 90% 55%;
@@ -100,6 +100,7 @@
     --gate-fail: 0 72% 58%;
     --gate-block: 38 92% 55%;
     --gate-unknown: 218 11% 62%;
+    --brand-cyan: 188 94% 43%;
   }
 
   * {
@@ -137,11 +138,7 @@
 
 @layer components {
   /* A soft page background used behind the app shell. */
-  .app-gradient {
-    background-image:
-      radial-gradient(at 0% 0%, hsl(var(--primary) / 0.08) 0px, transparent 55%),
-      radial-gradient(at 100% 0%, hsl(var(--severity-low) / 0.06) 0px, transparent 45%);
-  }
+  .app-gradient { background: hsl(var(--background)); }
 
   .architecture-node-enter {
     transform-box: fill-box;
@@ -227,18 +224,17 @@
     outline-offset: 3px;
   }
 
-  .assistant-launcher-mascots {
+  .assistant-launcher-mark {
     display: grid;
-    width: 3.25rem;
-    height: 3.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
     flex: 0 0 auto;
     place-items: center;
     overflow: hidden;
-    border-radius: 9999px;
-    background: hsl(var(--primary) / 0.12);
+    border-radius: 0.65rem;
   }
 
-  .assistant-launcher-mascots img {
+  .assistant-launcher-mark img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -263,43 +259,6 @@
     font-weight: 650;
   }
 
-  /* Circular Mario/Luigi mascot badge with a cinematic reveal + rotating halo. */
-  .vcqa-logo-badge {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 2.15rem;
-    height: 2.15rem;
-    flex: 0 0 auto;
-    border-radius: 9999px;
-    isolation: isolate;
-    animation: vcqa-logo-reveal 950ms cubic-bezier(0.22, 0.9, 0.24, 1.12) both;
-  }
-
-  .vcqa-logo-badge::before {
-    content: "";
-    position: absolute;
-    inset: -2px;
-    border-radius: 9999px;
-    background: conic-gradient(
-      from 0deg,
-      transparent 0deg,
-      hsl(var(--primary)) 80deg,
-      hsl(var(--severity-low)) 150deg,
-      transparent 240deg
-    );
-    animation: vcqa-logo-spin 3.6s linear infinite;
-    z-index: -1;
-  }
-
-  .vcqa-logo-badge img {
-    width: 100%;
-    height: 100%;
-    border-radius: 9999px;
-    object-fit: cover;
-    background: hsl(var(--sidebar));
-    box-shadow: 0 0 0 2px hsl(var(--sidebar));
-  }
 }
 
 @keyframes improve-cta-glow {
@@ -331,35 +290,10 @@
   }
 }
 
-@keyframes vcqa-logo-reveal {
-  from {
-    opacity: 0;
-    transform: scale(0.45) rotate(-230deg);
-  }
-
-  60% {
-    opacity: 1;
-    transform: scale(1.1) rotate(10deg);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-@keyframes vcqa-logo-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .architecture-node-enter,
   .architecture-edge-active,
-  .improve-cta,
-  .vcqa-logo-badge,
-  .vcqa-logo-badge::before {
+  .improve-cta {
     animation: none;
   }
 
@@ -370,252 +304,9 @@
     transition: none;
   }
 
-  .assistant-launcher-mascots img {
-    display: none;
-  }
-
   .architecture-flow-dot {
     display: none;
   }
-}
-
-/* ----------------------------------------------------------------- boot splash */
-.vcqa-splash {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 1.6rem;
-  cursor: pointer;
-  background: radial-gradient(circle at 50% 40%, hsl(256 55% 15%), hsl(224 71% 4%) 68%);
-  animation: vcqa-splash-in 360ms ease both;
-}
-
-.vcqa-splash.is-leaving {
-  animation: vcqa-splash-out 640ms cubic-bezier(0.7, 0, 0.3, 1) forwards;
-}
-
-.vcqa-splash-stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 196px;
-  height: 196px;
-}
-
-.vcqa-splash-rings {
-  position: absolute;
-  inset: -16px;
-  border-radius: 9999px;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    hsl(var(--primary)) 70deg,
-    hsl(var(--severity-low)) 160deg,
-    transparent 280deg
-  );
-  filter: blur(1px);
-  animation: vcqa-splash-spin 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-.vcqa-splash-rings::after {
-  content: "";
-  position: absolute;
-  inset: 14px;
-  border-radius: 9999px;
-  background: conic-gradient(from 180deg, transparent, hsl(var(--primary) / 0.8) 120deg, transparent 300deg);
-  animation: vcqa-splash-spin-rev 3s linear infinite;
-}
-
-.vcqa-splash-badge {
-  position: relative;
-  width: 152px;
-  height: 152px;
-  border-radius: 9999px;
-  overflow: hidden;
-  background: hsl(224 71% 6%);
-  box-shadow: 0 0 0 4px hsl(224 71% 4%), 0 0 46px hsl(var(--primary) / 0.6);
-  animation: vcqa-splash-reveal 1400ms cubic-bezier(0.18, 0.9, 0.22, 1.1) both;
-}
-
-.vcqa-splash-badge img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.vcqa-splash-glint {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 42%, hsl(0 0% 100% / 0.4) 50%, transparent 58%);
-  background-size: 250% 250%;
-  animation: vcqa-splash-glint 1200ms ease 760ms both;
-}
-
-.vcqa-splash-wordmark {
-  display: grid;
-  justify-items: center;
-  gap: 0.45rem;
-  text-align: center;
-  animation: vcqa-splash-rise 700ms ease 920ms both;
-}
-
-.vcqa-splash-title {
-  font-size: clamp(1.4rem, 5.2vw, 2.25rem);
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  color: hsl(210 20% 98%);
-  text-shadow: 0 2px 34px hsl(var(--primary) / 0.65);
-}
-
-.vcqa-splash-tagline {
-  font-size: 0.85rem;
-  letter-spacing: 0.01em;
-  color: hsl(var(--muted-foreground));
-}
-
-.vcqa-splash-credit {
-  max-width: 22rem;
-  font-size: 0.7rem;
-  line-height: 1.5;
-  color: hsl(0 0% 100% / 0.45);
-}
-
-.vcqa-splash-sound {
-  display: flex;
-  justify-content: center;
-  animation: vcqa-splash-rise 500ms ease 1240ms both;
-}
-
-.vcqa-splash-sound-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.95rem;
-  font-size: 0.75rem;
-  color: hsl(var(--muted-foreground));
-  background: hsl(0 0% 100% / 0.06);
-  border: 1px solid hsl(0 0% 100% / 0.12);
-  border-radius: 9999px;
-  cursor: pointer;
-  transition: color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-}
-
-.vcqa-splash-sound-btn svg {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
-.vcqa-splash-sound-btn:hover {
-  color: hsl(210 20% 98%);
-  border-color: hsl(var(--primary) / 0.6);
-}
-
-.vcqa-splash-sound-btn.is-cta {
-  color: hsl(210 20% 98%);
-  border-color: hsl(var(--primary) / 0.7);
-  box-shadow: 0 0 0 0 hsl(var(--primary) / 0.55);
-  animation: vcqa-splash-pulse 1800ms ease-in-out infinite;
-}
-
-@keyframes vcqa-splash-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.5); }
-  50% { box-shadow: 0 0 0 8px hsl(var(--primary) / 0); }
-}
-
-.vcqa-splash-bar {
-  width: 190px;
-  height: 4px;
-  border-radius: 9999px;
-  overflow: hidden;
-  background: hsl(0 0% 100% / 0.1);
-  animation: vcqa-splash-rise 500ms ease 1120ms both;
-}
-
-.vcqa-splash-bar span {
-  display: block;
-  height: 100%;
-  width: 42%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--severity-low)));
-  animation: vcqa-splash-load 1700ms ease-in-out 1150ms both;
-}
-
-.vcqa-splash-skip {
-  position: fixed;
-  right: 1.5rem;
-  bottom: 1.5rem;
-  padding: 0.35rem 0.95rem;
-  font-size: 0.75rem;
-  color: hsl(var(--muted-foreground));
-  background: hsl(0 0% 100% / 0.06);
-  border: 1px solid hsl(0 0% 100% / 0.12);
-  border-radius: 9999px;
-  cursor: pointer;
-  transition: color 150ms ease, border-color 150ms ease;
-}
-
-.vcqa-splash-skip:hover {
-  color: hsl(210 20% 98%);
-  border-color: hsl(var(--primary) / 0.6);
-}
-
-@keyframes vcqa-splash-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes vcqa-splash-out {
-  to { opacity: 0; transform: scale(1.06); visibility: hidden; }
-}
-
-@keyframes vcqa-splash-reveal {
-  0% { opacity: 0; transform: scale(0.3) rotate(-280deg); }
-  55% { opacity: 1; transform: scale(1.12) rotate(14deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0deg); }
-}
-
-@keyframes vcqa-splash-spin {
-  0% { transform: rotate(0deg); opacity: 0; }
-  18% { opacity: 1; }
-  100% { transform: rotate(540deg); opacity: 1; }
-}
-
-@keyframes vcqa-splash-spin-rev {
-  to { transform: rotate(-360deg); }
-}
-
-@keyframes vcqa-splash-glint {
-  0% { background-position: 130% 0; }
-  100% { background-position: -130% 0; }
-}
-
-@keyframes vcqa-splash-rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes vcqa-splash-load {
-  0% { transform: translateX(-120%); }
-  100% { transform: translateX(360%); }
-}
-
-.vcqa-splash.is-reduced .vcqa-splash-rings,
-.vcqa-splash.is-reduced .vcqa-splash-rings::after,
-.vcqa-splash.is-reduced .vcqa-splash-badge,
-.vcqa-splash.is-reduced .vcqa-splash-glint,
-.vcqa-splash.is-reduced .vcqa-splash-sound-btn.is-cta,
-.vcqa-splash.is-reduced .vcqa-splash-bar span {
-  animation: none;
-}
-
-.vcqa-splash.is-reduced .vcqa-splash-badge {
-  opacity: 1;
-  transform: none;
 }
 
 /* ----------------------------------------------------------------- login screen */
@@ -628,7 +319,7 @@
   justify-items: center;
   gap: 1rem;
   padding: 1.5rem;
-  background: radial-gradient(circle at 50% 36%, hsl(256 55% 14%), hsl(224 71% 4%) 70%);
+  background: hsl(var(--background));
 }
 
 .vcqa-login-card {
@@ -644,22 +335,10 @@
   backdrop-filter: blur(10px);
 }
 
-.vcqa-login-badge {
-  display: grid;
-  place-items: center;
-  width: 4.25rem;
-  height: 4.25rem;
+.vcqa-login-mark {
+  width: 3.5rem;
+  height: 3.5rem;
   margin-bottom: 0.5rem;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: hsl(var(--primary) / 0.14);
-  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 30px hsl(var(--primary) / 0.4);
-}
-
-.vcqa-login-badge img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .vcqa-login-title {

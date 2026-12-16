@@ -5,6 +5,7 @@ repository or reach the browser. ``get_settings`` is cached; tests call
 ``reset_settings`` after mutating the environment.
 """
 
+import ipaddress
 import os
 import sys
 from dataclasses import dataclass, field
@@ -35,6 +36,15 @@ def _flag(name: str, default: bool = False) -> bool:
     if raw is None:
         return default
     return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
+def is_loopback_host(host: str) -> bool:
+    """True only for localhost and loopback IP literals (never hostnames)."""
+    candidate = (host or "").strip()
+    try:
+        return candidate.lower() == "localhost" or ipaddress.ip_address(candidate).is_loopback
+    except ValueError:
+        return False
 
 
 def _int(name: str, default: int) -> int:
@@ -72,6 +82,10 @@ class Settings:
 
     host: str = "127.0.0.1"
     port: int = 8756
+    # Remote/team deployment is opt-in and requires configured authentication.
+    allow_remote: bool = False
+    # Trust X-Forwarded-* headers only when a reverse proxy sets them.
+    trust_proxy: bool = False
     db_path: Path = field(default_factory=lambda: DEFAULT_DB_PATH)
 
     # Only localhost origins are allowed by default. The frontend dev server and
@@ -124,6 +138,8 @@ def _build_settings() -> Settings:
     return Settings(
         host=os.environ.get("VCQA_DASHBOARD_HOST", "127.0.0.1"),
         port=_int("VCQA_DASHBOARD_PORT", 8756),
+        allow_remote=_flag("VCQA_ALLOW_REMOTE", False),
+        trust_proxy=_flag("VCQA_TRUST_PROXY", False),
         db_path=Path(os.environ.get("VCQA_DASHBOARD_DB", str(DEFAULT_DB_PATH))).expanduser(),
         cors_origins=_csv(
             "VCQA_DASHBOARD_CORS",

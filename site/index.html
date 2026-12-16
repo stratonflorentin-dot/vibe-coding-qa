@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vibe Coding QA — evidence-based QA for AI-assisted software</title>
+  <meta name="description" content="Deterministic security and quality scanning, file-and-line findings, and an explainable release gate for AI-assisted code. Local-first by default." />
+  <style>
+    :root { color-scheme: dark; --bg:#0e1117; --panel:#161b24; --line:#293241; --text:#e7ecf3; --muted:#93a1b5; --accent:#7c8cff; --good:#4ade80; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    header { border-bottom:1px solid var(--line); }
+    nav { display:flex; justify-content:space-between; align-items:center; padding:18px 0; }
+    .brand { font-weight:700; letter-spacing:-0.02em; }
+    a { color: var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .hero { padding:80px 0 56px; }
+    .eyebrow { color:var(--muted); text-transform:uppercase; letter-spacing:.12em; font-size:12px; margin:0 0 14px; }
+    h1 { font-size: clamp(34px, 5vw, 56px); line-height:1.08; margin:0 0 20px; letter-spacing:-0.03em; }
+    .lead { font-size:19px; color:var(--muted); max-width:720px; }
+    .cta { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+    .btn { display:inline-block; padding:12px 20px; border-radius:10px; font-weight:600; border:1px solid var(--line); color:var(--text); }
+    .btn.primary { background:var(--accent); color:#0b1020; border-color:var(--accent); }
+    .btn.primary:hover { text-decoration:none; filter:brightness(1.08); }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .install { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px; overflow:auto; margin-top:22px; }
+    section { padding:52px 0; border-top:1px solid var(--line); }
+    h2 { font-size:28px; letter-spacing:-0.02em; margin:0 0 22px; }
+    .grid { display:grid; gap:16px; }
+    .grid.three { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px; }
+    .card h3 { margin:0 0 8px; }
+    .card p, .card li { color:var(--muted); font-size:15px; }
+    .price { font-size:30px; font-weight:700; margin:8px 0 2px; }
+    .note { color:var(--muted); font-size:13px; }
+    .tag { display:inline-block; font-size:12px; padding:2px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted); margin-bottom:12px; }
+    .tag.live { color:var(--good); border-color: rgba(74,222,128,.4); }
+    ul { padding-left:20px; margin:10px 0 0; }
+    footer { padding:32px 0 48px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav>
+        <span class="brand">Vibe Coding QA</span>
+        <span><a href="https://github.com/stratonflorentin-dot/vibe-coding-qa">GitHub</a></span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" style="border-top:none">
+      <p class="eyebrow">Quality intelligence for AI-assisted software</p>
+      <h1>Ship AI-generated code with evidence, not hope.</h1>
+      <p class="lead">Deterministic security and quality scanning, file-and-line findings, an explainable release gate, and human-reviewed fixes. Your code stays on your machine by default; AI is advisory, never authoritative.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/stratonflorentin-dot/vibe-coding-qa/releases">Install Community edition</a>
+        <a class="btn" href="#pricing">See plans</a>
+      </div>
+      <pre class="install"><code>pipx install vibe_coding_qa-0.8.0-py3-none-any.whl
+vibe-coding-qa</code></pre>
+      <p class="note">Local dashboard at http://127.0.0.1:8756 · Python 3.10+ · no Node required · MIT licensed core</p>
+    </section>
+
+    <section>
+      <h2>What it checks</h2>
+      <div class="grid three">
+        <div class="card"><h3>Security</h3><p>Exposed secrets, client-side keys, SQL injection patterns, wildcard CORS, path traversal, SSRF, debug endpoints, insecure cookies and more — with file and line evidence.</p></div>
+        <div class="card"><h3>Quality &amp; infrastructure</h3><p>Debug leftovers, unsafe types, missing headers and TLS, weak Docker defaults, database RLS gaps and compliance heuristics for launch readiness.</p></div>
+        <div class="card"><h3>Release gate</h3><p>An explainable 0–100 score and one authoritative decision: PASS, FAIL, BLOCKED or NOT VERIFIED. Skipped tests never count as a pass.</p></div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <h2>Open-core plans</h2>
+      <p class="note" style="margin-top:-8px">Target pricing shown for validation. Checkout and hosted tiers are not live yet — join early access via the GitHub repository.</p>
+      <div class="grid three" style="margin-top:18px">
+        <div class="card">
+          <span class="tag live">Available now</span>
+          <h3>Community</h3>
+          <div class="price">$0</div>
+          <p>For individual developers and open source.</p>
+          <ul>
+            <li>Local dashboard &amp; CLI engine</li>
+            <li>Static security/quality scanners</li>
+            <li>Release gate &amp; reports</li>
+            <li>MIT-licensed core, community support</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag">Planned — early access</span>
+          <h3>Pro</h3>
+          <div class="price">$29<span style="font-size:14px;font-weight:400"> / user / month</span></div>
+          <p>For professionals shipping continuously.</p>
+          <ul>
+            <li>Hosted dashboard &amp; scan history</li>
+            <li>GitHub/CI gating &amp; SARIF/PDF exports</li>
+            <li>AI reviews and remediation assistance</li>
+            <li>Priority support</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag">Planned — early access</span>
+          <h3>Team</h3>
+          <div class="price">$79<span style="font-size:14px;font-weight:400"> / user / month</span></div>
+          <p>For product teams with shared standards.</p>
+          <ul>
+            <li>Everything in Pro</li>
+            <li>Organization accounts, RBAC, SSO &amp; audit</li>
+            <li>Security Lab orchestration</li>
+            <li>Shared reports and automations</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note" style="margin-top:16px">Enterprise: self-hosted deployment, DPA and dedicated support — custom pricing. See <a href="https://github.com/stratonflorentin-dot/vibe-coding-qa/blob/main/docs/PRICING.md">the pricing plan</a> and <a href="https://github.com/stratonflorentin-dot/vibe-coding-qa/blob/main/docs/legal/EULA.md">draft legal terms</a>.</p>
+    </section>
+
+    <section>
+      <h2>Built for trust</h2>
+      <div class="grid three">
+        <div class="card"><h3>Local-first</h3><p>The server binds to loopback and your data lives in a local SQLite file. External AI and security workers are opt-in and configured server-side.</p></div>
+        <div class="card"><h3>Evidence over claims</h3><p>Every finding carries file, line and confidence. Static analysis results are labelled as leads, and the gate decision is reproducible.</p></div>
+        <div class="card"><h3>Safe by design</h3><p>Repository allowlists, secret redaction before egress, isolated test containers, CSRF protection, server-side sessions and an audit log.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Vibe Coding QA · <a href="https://github.com/stratonflorentin-dot/vibe-coding-qa">GitHub</a> · <a href="https://github.com/stratonflorentin-dot/vibe-coding-qa/blob/main/SECURITY.md">Security policy</a> · <a href="https://github.com/stratonflorentin-dot/vibe-coding-qa/blob/main/LICENSE">MIT License</a></p>
+      <p>Findings are review prompts, not a security certification or legal advice.</p>
+    </div>
+  </footer>
+</body>
+</html>

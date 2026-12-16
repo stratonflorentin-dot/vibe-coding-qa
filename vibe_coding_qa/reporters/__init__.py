@@ -1,11 +1,12 @@
-"""Report generators: Markdown, JSON, HTML."""
+"""Report generators: Markdown, JSON, HTML, SARIF."""
 
+import hashlib
 import html
 import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .. import ScanResult
+from .. import ScanResult, __version__
 from ..gates import coverage_gaps, release_decision, release_gate_label
 
 
@@ -237,6 +238,124 @@ th {{ background: #f3f3f3; }}
 </html>"""
 
 
+_SARIF_LEVEL = {
+    "critical": "error",
+    "high": "error",
+    "medium": "warning",
+    "low": "note",
+    "info": "note",
+}
+
+_SARIF_SECURITY_SEVERITY = {
+    "critical": "9.5",
+    "high": "8.0",
+    "medium": "5.0",
+    "low": "2.0",
+    "info": "0.0",
+}
+
+
+def _sarif_uri(result: ScanResult, file_path) -> str:
+    """Repository-relative, forward-slash URI for a finding location."""
+    raw = Path(str(file_path))
+    try:
+        if raw.is_absolute():
+            raw = raw.resolve().relative_to(Path(result.repo).resolve())
+    except (OSError, ValueError):
+        raw = Path(raw.name)
+    uri = raw.as_posix().replace("\\", "/")
+    while uri.startswith("./"):
+        uri = uri[2:]
+    return uri or "."
+
+
+def sarif_report(result: ScanResult) -> str:
+    """SARIF 2.1.0 document for GitHub Code Scanning and other SARIF consumers."""
+    rules: dict[str, dict] = {}
+    results: list[dict] = []
+    for finding in result.findings:
+        rule_id = str(finding.rule)
+        severity = str(_value(finding.severity)).lower()
+        level = _SARIF_LEVEL.get(severity, "warning")
+        if rule_id not in rules:
+            rules[rule_id] = {
+                "id": rule_id,
+                "name": rule_id,
+                "shortDescription": {"text": str(finding.message or rule_id)[:300]},
+                "defaultConfiguration": {"level": level},
+                "properties": {
+                    "tags": [str(finding.module)],
+                    "security-severity": _SARIF_SECURITY_SEVERITY.get(severity, "5.0"),
+                },
+            }
+        uri = _sarif_uri(result, finding.file)
+        line = max(1, int(finding.line or 1))
+        region: dict[str, object] = {"startLine": line}
+        column = int(getattr(finding, "column", 0) or 0)
+        if column > 0:
+            region["startColumn"] = column
+        message = str(finding.message or rule_id)
+        fingerprint = hashlib.sha256(
+            f"{rule_id}|{uri}|{line}|{message}".encode("utf-8")
+        ).hexdigest()[:16]
+        item: dict[str, object] = {
+            "ruleId": rule_id,
+            "level": level,
+            "message": {"text": message},
+            "locations": [
+                {
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": uri, "uriBaseId": "%SRCROOT%"},
+                        "region": region,
+                    }
+                }
+            ],
+            "partialFingerprints": {"vcqa/v1": fingerprint},
+            "properties": {
+                "module": str(finding.module),
+                "severity": severity,
+                "confidence": str(finding.confidence),
+                "fixable": bool(finding.fixable),
+                "suggestion": str(finding.suggestion or ""),
+            },
+        }
+        results.append(item)
+
+    rule_list = list(rules.values())
+    rule_index = {entry["id"]: index for index, entry in enumerate(rule_list)}
+    for item in results:
+        item["ruleIndex"] = rule_index[str(item["ruleId"])]
+
+    repo = Path(result.repo).resolve()
+    doc = {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "Vibe Coding QA",
+                        "informationUri": "https://github.com/stratonflorentin-dot/vibe-coding-qa",
+                        "version": __version__,
+                        "rules": rule_list,
+                    }
+                },
+                "originalUriBaseIds": {
+                    "%SRCROOT%": {"uri": repo.as_uri().rstrip("/") + "/"}
+                },
+                "results": results,
+                "properties": {
+                    "gate": result.gate,
+                    "overall_score": result.overall_score,
+                    "critical_count": result.critical_count,
+                    "high_count": result.high_count,
+                },
+            }
+        ],
+    }
+    return json.dumps(doc, indent=2)
+
+
 def write_reports(result: ScanResult, output_dir: Path, prefix: str = "vcqa-report") -> dict[str, Path]:
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -244,10 +363,13 @@ def write_reports(result: ScanResult, output_dir: Path, prefix: str = "vcqa-repo
     md_path = output_dir / f"{prefix}.md"
     json_path = output_dir / f"{prefix}.json"
     html_path = output_dir / f"{prefix}.html"
+    sarif_path = output_dir / f"{prefix}.sarif"
     md_path.write_text(markdown_report(result), encoding="utf-8")
     json_path.write_text(json_report(result), encoding="utf-8")
     html_path.write_text(html_report(result), encoding="utf-8")
+    sarif_path.write_text(sarif_report(result), encoding="utf-8")
     paths["markdown"] = md_path
     paths["json"] = json_path
     paths["html"] = html_path
+    paths["sarif"] = sarif_path
     return paths
