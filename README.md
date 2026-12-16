@@ -82,7 +82,7 @@ python -m dashboard.backend
 
 Scans persist in `dashboard/data/vcqa.sqlite3`. Docker test execution is disabled by default and requires both operator enablement in Settings and explicit per-scan permission. The backend never pulls images or installs repository dependencies.
 
-The dashboard includes persisted overview metrics, repositories, real scan jobs and SSE events, scan comparison, findings and triage, static architecture and dependency views, AI chat/reviews/remediation proposals, reports, scan/AI settings, account authentication with RBAC, persisted Vibe Intelligence tasks and an optional Security Lab. Limitations: architecture relationships are static-analysis evidence rather than a runtime graph; reports can be printed to PDF by the browser but do not currently have server-side PDF generation; ZIP intake, GitHub App/pull-request/CI integrations, SARIF export, a Reality Engine scenario runner and a release centre are not implemented. AI output remains advisory and never controls the release gate.
+The dashboard includes persisted overview metrics, repositories, real scan jobs and SSE events, scan comparison, findings and triage, static architecture and dependency views, AI chat/reviews/remediation proposals, reports, scan/AI settings, account authentication with RBAC, persisted Vibe Intelligence tasks and an optional Security Lab. Limitations: architecture relationships are static-analysis evidence rather than a runtime graph; reports can be printed to PDF by the browser but do not currently have server-side PDF generation; ZIP intake, a GitHub App with pull-request comments, a Reality Engine scenario runner and a release centre are not implemented. AI output remains advisory and never controls the release gate.
 
 ### Optional Security Lab
 
@@ -94,6 +94,7 @@ Targets require an ownership challenge or explicit administrator approval for an
 
 - **Product intelligence:** research product ideas, markets, competitors, customer pain, feasibility, and MVP strategy before investing in a build.
 - **Engineering QA:** clone or point to a repo and scan actual source code for security, quality, database, infrastructure, performance, compliance, and dependency/supply-chain issues.
+- **AI app security:** flags user input spliced into LLM prompts or system messages (OWASP LLM01 prompt injection), with file and line.
 - **File-and-line findings:** every issue includes the file path and line number.
 - **Fixes:** preview or apply safe automated fixes (e.g. remove `console.log`, strip `debugger`) with path validation, backups, diffs, and rollback.
 - **Tests:** detects npm scripts, pytest, and standard-library unittest; execution requires `--explicit-permission` and an available Docker daemon plus a locally available image. The original repository is never mutated: a temporary secret-filtered snapshot is mounted read-only and copied into a size-bounded writable workspace before the suite runs, with networking disabled, a read-only root filesystem, memory/CPU/PID limits, and a wall-clock timeout. Images are never pulled automatically. Test status is decided by classification (see below), not by the exit code alone.
