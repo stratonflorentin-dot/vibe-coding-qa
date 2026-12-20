@@ -10,6 +10,50 @@ from .engine import run_pipeline
 from .gates import release_decision
 
 
+_SEVERITY_RANK = {
+    "info": 0,
+    "low": 1,
+    "medium": 2,
+    "high": 3,
+    "critical": 4,
+}
+
+
+def _findings_at_or_above(result, threshold: str) -> list:
+    minimum = _SEVERITY_RANK[threshold]
+    matched = []
+    for finding in result.findings:
+        severity = getattr(finding.severity, "value", finding.severity)
+        if _SEVERITY_RANK.get(str(severity).lower(), 0) >= minimum:
+            matched.append(finding)
+    return matched
+
+
+def exit_status(result, fail_on: str = "gate") -> int:
+    """Exit code for a scan: authoritative gate by default, or a severity threshold."""
+    if fail_on == "gate":
+        gate = getattr(result, "gate", "unknown")
+        return {"block": 2, "fail": 1, "not_verified": 3}.get(gate, 0)
+    matched = _findings_at_or_above(result, fail_on)
+    if matched:
+        print(f"FAILED: {len(matched)} finding(s) at or above severity '{fail_on}'.")
+        return 1
+    print(f"OK: no findings at or above severity '{fail_on}'.")
+    return 0
+
+
+def _add_fail_on_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--fail-on",
+        choices=["gate", "critical", "high", "medium", "low", "info"],
+        default="gate",
+        help=(
+            "Exit non-zero on the authoritative gate (default) or on any finding at or above "
+            "this severity. A severity threshold ignores the unverified-tests gate."
+        ),
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="vibe-coding-qa",
@@ -59,6 +103,8 @@ def build_parser() -> argparse.ArgumentParser:
     gate.add_argument("--max-snapshot-mb", type=int, default=256, help="Maximum snapshot input size in MiB.")
     gate.add_argument("--max-write-mb", type=int, default=64, help="Combined tmp and shared-memory capacity in MiB.")
 
+    _add_fail_on_argument(scan)
+    _add_fail_on_argument(gate)
     return parser
 
 
@@ -85,15 +131,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(release_decision(result))
         print(f"Reports written to: {Path(args.output).resolve()}")
-        # Use authoritative gate for exit code
-        gate = getattr(result, 'gate', 'unknown')
-        if gate == "block":
-            return 2
-        if gate == "fail":
-            return 1
-        if gate == "not_verified":
-            return 3  # New exit code for not verified
-        return 0
+        return exit_status(result, args.fail_on)
 
     if args.command == "fix":
         result = run_pipeline(
@@ -141,14 +179,7 @@ def main(argv: list[str] | None = None) -> int:
             github_token=os.environ.get("VCQA_GITHUB_TOKEN") or os.environ.get("GITHUB_TOKEN"),
         )
         print(release_decision(result))
-        gate = getattr(result, 'gate', 'unknown')
-        if gate == "block":
-            return 2
-        if gate == "fail":
-            return 1
-        if gate == "not_verified":
-            return 3
-        return 0
+        return exit_status(result, args.fail_on)
 
     return 0
 

@@ -38,11 +38,9 @@ export function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }
   return (
     <div className="vcqa-login">
       <form className="vcqa-login-card" onSubmit={submit}>
-        <span className="vcqa-login-badge" aria-hidden="true">
-          <img src="/pet-badge.svg" alt="" draggable={false} />
-        </span>
+        <img className="vcqa-login-mark" src="/vibe-mark.svg" alt="" aria-hidden="true" />
         <h1 className="vcqa-login-title">Vibe Coding QA</h1>
-        <p className="vcqa-login-sub">Sign in to your dashboard</p>
+        <p className="vcqa-login-sub">Independent software quality intelligence</p>
 
         <label className="vcqa-login-field">
           <span>Username</span>
@@ -75,7 +73,7 @@ export function LoginScreen({ onAuthenticated }: { onAuthenticated: () => void }
           {submitting ? "Signing in…" : "Sign in"}
         </button>
       </form>
-      <p className="vcqa-login-foot">Loopback-only · your data stays on this machine</p>
+      <p className="vcqa-login-foot">Local-first · your data stays under your control</p>
     </div>
   );
 }

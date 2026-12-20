@@ -70,9 +70,11 @@ _LEGACY_OPERATOR = {"id": 0, "username": "(operator)", "role": Role.OWNER.slug, 
 
 
 def client_ip(request: Request) -> str | None:
-    forwarded = request.headers.get("x-forwarded-for", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip() or None
+    services = getattr(request.app.state, "services", None)
+    if services is not None and services.settings.trust_proxy:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if forwarded:
+            return forwarded.split(",")[0].strip() or None
     return request.client.host if request.client else None
 
 

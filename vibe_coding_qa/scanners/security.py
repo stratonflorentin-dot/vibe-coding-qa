@@ -29,6 +29,7 @@ class SecurityScanner(BaseScanner):
             self._scan_for_insecure_cookies(path)
             self._scan_for_debug_endpoints(path)
             self._scan_for_shell_exec(path)
+            self._scan_for_prompt_injection(path)
             self._scan_for_rate_limits(path)
             self._scan_for_insecure_sessions(path)
         self._scan_env_files()
@@ -444,6 +445,41 @@ class SecurityScanner(BaseScanner):
                         suggestion="Protect debug endpoints with authentication, IP allowlists, or disable them in production.",
                         confidence="low",
                     )
+
+    # User-controlled values, as they usually appear in request handlers.
+    _USER_INPUT = r"(req\.(body|query|params)|request\.(json|form|args|data|get_json)|params\.|searchParams|userInput|user_input|formData)"
+    # A line that builds an LLM prompt or system message.
+    _PROMPT_CONTEXT = r"(role\s*[:=]\s*['\"]system['\"]|system_prompt|systemPrompt|\bsystem\s*:|\bprompt\s*[:=]|instructions\s*[:=])"
+
+    def _scan_for_prompt_injection(self, path: Path) -> None:
+        """OWASP LLM01: user input spliced straight into a prompt or system message."""
+        if path.suffix not in {".ts", ".tsx", ".js", ".jsx", ".py"}:
+            return
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for i, raw in enumerate(text.splitlines(), 1):
+            if not re.search(self._PROMPT_CONTEXT, raw, re.IGNORECASE):
+                continue
+            # Only string building counts: JS template literals, Python f-strings, or "..." + input.
+            # A plain object field such as { role: 'user', content: req.body.text } is the safe pattern.
+            interpolated = (
+                re.search(r"\$\{[^}]*" + self._USER_INPUT, raw, re.IGNORECASE)
+                or (re.search(r"\bf['\"]", raw) and re.search(r"\{[^}]*" + self._USER_INPUT, raw, re.IGNORECASE))
+                or re.search(r"['\"`]\s*\+\s*" + self._USER_INPUT, raw, re.IGNORECASE)
+            )
+            if not interpolated:
+                continue
+            system_level = re.search(r"system|instructions", raw, re.IGNORECASE)
+            self.add(
+                rule="llm-prompt-injection",
+                severity=Severity.HIGH if system_level else Severity.MEDIUM,
+                file=path,
+                line=i,
+                message="User input is interpolated directly into an LLM prompt"
+                + (" at system/instruction level" if system_level else "")
+                + " (OWASP LLM01 prompt injection).",
+                suggestion="Keep system instructions constant; pass user text only as a separate user-role message, delimit it, and validate model output before acting on it.",
+                confidence="low",
+            )
 
     def _scan_for_shell_exec(self, path: Path) -> None:
         if path.suffix not in {".ts", ".js", ".py"}:

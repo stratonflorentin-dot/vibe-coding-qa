@@ -1,4 +1,4 @@
-"""Backend API tests for the v0.5.0 dashboard.
+"""Backend API tests for the v0.6.0 dashboard.
 
 These tests exercise the real FastAPI app against a temporary SQLite database
 and a real (small) repository, so they verify behaviour rather than mocks:
@@ -524,6 +524,34 @@ class DashboardApiTests(unittest.TestCase):
 
         stored = self.client.get(f"/api/ai/remediations/{proposal['id']}").json()
         self.assertEqual(stored["status"], "stale")
+
+    def test_advisory_remediation_cannot_be_applied(self):
+        repository_id = self._register_sample_repo()
+        scan = self._run_quick_scan(repository_id)
+        finding_id = self.client.get(
+            "/api/findings", params={"scan_id": scan["id"]}
+        ).json()["items"][0]["id"]
+        proposal = self.app.state.services.store.create_proposal(
+            finding_id=finding_id,
+            repository_id=repository_id,
+            provider="test",
+            model="test",
+            file="src/server.ts",
+            original="",
+            proposed="manual suggestion",
+            diff="",
+            rationale="No exact source context was available.",
+        )
+
+        response = self.client.post(
+            f"/api/ai/remediations/{proposal['id']}/approve",
+            json={"confirm": True},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("advisory only", response.json()["detail"].lower())
+        stored = self.client.get(f"/api/ai/remediations/{proposal['id']}").json()
+        self.assertEqual(stored["status"], "proposed")
 
     def test_tests_never_run_without_permission(self):
         """Even when the operator enables tests, a scan must opt in explicitly."""

@@ -1,0 +1,7 @@
+- id: vcqa
+  name: Vibe Coding QA (static release gate)
+  description: Run deterministic static QA scans and fail on high or critical findings.
+  entry: vcqa gate --repo . --no-execution --fail-on high
+  language: python
+  pass_filenames: false
+  always_run: true

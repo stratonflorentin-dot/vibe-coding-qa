@@ -14,6 +14,8 @@ import type {
   AIConnectionTest,
   AIReviewResponse,
   IntelligenceTask,
+  IntelligenceTasksResponse,
+  IntelligenceHealth,
   AISettings,
   AISettingsIn,
   Architecture,
@@ -294,6 +296,9 @@ export const ai = {
 };
 
 export const intelligence = {
+  health: () => request<IntelligenceHealth>("/api/intelligence/health"),
+  tasks: (params?: { project_id?: number | null; limit?: number }) =>
+    request<IntelligenceTasksResponse>(`/api/intelligence/tasks${buildQuery(params)}`),
   task: (id: number) => request<IntelligenceTask>(`/api/intelligence/tasks/${id}`),
 };
 

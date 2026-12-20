@@ -1,12 +1,20 @@
 import {
   Boxes,
+  ClipboardCheck,
+  FileBarChart2,
+  FileClock,
+  FolderGit2,
+  Gauge,
   GitBranchPlus,
-  LayoutDashboard,
+  Layers3,
   PackageSearch,
-  ScanSearch,
   Settings,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
+  TestTube2,
+  UsersRound,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 
@@ -14,9 +22,9 @@ export interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
-  /** ``end`` keeps "/" from matching every route. */
   end?: boolean;
   description: string;
+  available?: boolean;
 }
 
 export interface NavGroup {
@@ -24,71 +32,49 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** The dashboard's information architecture. */
+/** Navigation names map only to routes backed by working product capabilities. */
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: "Monitor",
+    label: "Workspace",
     items: [
-      {
-        to: "/",
-        label: "Overview",
-        icon: LayoutDashboard,
-        end: true,
-        description: "Health, scores and recent activity across every repository.",
-      },
-      {
-        to: "/repositories",
-        label: "Repositories",
-        icon: GitBranchPlus,
-        description: "Register and inspect the repositories under analysis.",
-      },
-      {
-        to: "/scans",
-        label: "Scan History",
-        icon: ScanSearch,
-        description: "Every scan the engine has actually executed.",
-      },
+      { to: "/", label: "Overview", icon: Gauge, end: true, description: "Project health, quality history and recent activity." },
+      { to: "/repositories", label: "Projects", icon: FolderGit2, description: "Connect and inspect repositories available to this dashboard." },
     ],
   },
   {
-    label: "Investigate",
+    label: "Quality assurance",
     items: [
-      {
-        to: "/findings",
-        label: "Findings",
-        icon: ShieldAlert,
-        description: "Every issue with real source evidence and triage state.",
-      },
-      {
-        to: "/architecture",
-        label: "Architecture",
-        icon: Boxes,
-        description: "How the codebase is put together, derived from static analysis.",
-      },
-      {
-        to: "/dependencies",
-        label: "Dependencies",
-        icon: PackageSearch,
-        description: "Direct and transitive packages with advisory lookups.",
-      },
+      { to: "/scans", label: "Quality checks", icon: ClipboardCheck, description: "Browse scans that the deterministic engine has executed." },
+      { to: "/findings", label: "Findings", icon: ShieldAlert, description: "Review real scanner findings and their source evidence." },
+      { to: "/security", label: "Security analysis", icon: ShieldCheck, description: "Manage authorized target assessments through Security Lab." },
+      { to: "/reality-tests", label: "Reality tests", icon: TestTube2, description: "Browser scenario execution is under development.", available: false },
+      { to: "/architecture", label: "Architecture", icon: Boxes, description: "Inspect architecture derived from static analysis." },
+      { to: "/dependencies", label: "Dependencies", icon: PackageSearch, description: "Inspect detected packages and recorded advisories." },
+      { to: "/reports", label: "Reports", icon: FileBarChart2, description: "Review and print reports backed by saved assessments." },
     ],
   },
   {
-    label: "Security",
+    label: "Intelligence",
     items: [
-      {
-        to: "/security",
-        label: "Security Lab",
-        icon: ShieldCheck,
-        description: "Authorized live-target assessments through isolated customer-run workers.",
-      },
+      { to: "/assistant", label: "AI diagnosis", icon: Sparkles, description: "Ask evidence-grounded questions about a project or finding." },
+      { to: "/remediations", label: "Repairs", icon: Wrench, description: "Review proposals and use the approval and rollback workflow." },
+      { to: "/intelligence", label: "Vibe Intelligence", icon: Layers3, description: "Inspect persisted intelligence tasks and execution evidence." },
+    ],
+  },
+  {
+    label: "Delivery",
+    items: [
+      { to: "/releases", label: "Releases", icon: GitBranchPlus, description: "Release management is not implemented yet.", available: false },
+      { to: "/scans", label: "Verification history", icon: FileClock, description: "Review recorded scan and test-execution history." },
+    ],
+  },
+  {
+    label: "Administration",
+    items: [
+      { to: "/settings", label: "Settings", icon: Settings, description: "Configure scans, AI providers and safety controls." },
+      { to: "/team", label: "Account and security", icon: UsersRound, description: "Manage accounts, roles and access when enabled." },
     ],
   },
 ];
 
-export const SETTINGS_ITEM: NavItem = {
-  to: "/settings",
-  label: "Settings",
-  icon: Settings,
-  description: "Scan defaults, AI provider configuration and safety switches.",
-};
+export const SETTINGS_ITEM: NavItem = NAV_GROUPS[4].items[0];

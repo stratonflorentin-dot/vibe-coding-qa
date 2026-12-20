@@ -116,6 +116,13 @@ class IntelligenceGateway:
     def get_task(self, task_id: int) -> dict | None:
         return self.store.get_intelligence_task(task_id)
 
+    def list_tasks(self, *, project_id: int | None = None, limit: int = 50) -> dict:
+        return {
+            "items": self.store.list_intelligence_tasks(project_id=project_id, limit=limit),
+            "total": self.store.count_intelligence_tasks(project_id=project_id),
+            "limit": limit,
+        }
+
     # --------------------------------------------------------------- internals
     def _validate_required(self, request: IntelligenceRequest) -> None:
         missing = [field for field in REQUIRED_FIELDS[request.operation] if getattr(request, field) is None]

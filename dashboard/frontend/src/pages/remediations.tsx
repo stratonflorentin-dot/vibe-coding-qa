@@ -179,7 +179,12 @@ export function RemediationsPage() {
     }
   }
 
-  const approveDisabled = applying || !confirmChecked || (runTests && !testPermission);
+  // A proposal is applicable only when the server could match its original
+  // snippet and produced a concrete diff. The API rechecks the file contents
+  // at approval time, so this UI guard is an affordance, not authorization.
+  const canApplySelected = Boolean(selected?.original && selected?.diff?.trim());
+  const approveDisabled =
+    applying || !canApplySelected || !confirmChecked || (runTests && !testPermission);
 
   return (
     <div className="space-y-6">
@@ -447,11 +452,23 @@ export function RemediationsPage() {
                       )}
                     </div>
 
+                    {!canApplySelected ? (
+                      <Alert variant="warning">
+                        <AlertTitle>Advisory only</AlertTitle>
+                        <AlertDescription>
+                          No applicable patch was generated for this proposal. Review the
+                          recommendation manually; it cannot be applied from this screen.
+                        </AlertDescription>
+                      </Alert>
+                    ) : null}
+
                     <div className="flex flex-wrap gap-2">
-                      <Button onClick={openApprove} disabled={applying || rollingBack}>
-                        <ShieldCheck />
-                        Approve and apply
-                      </Button>
+                      {canApplySelected ? (
+                        <Button onClick={openApprove} disabled={applying || rollingBack}>
+                          <ShieldCheck />
+                          Approve and apply
+                        </Button>
+                      ) : null}
                       <Button
                         variant="outline"
                         onClick={() => {

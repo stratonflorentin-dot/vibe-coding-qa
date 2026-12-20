@@ -54,6 +54,8 @@ class IntelligenceApiTests(unittest.TestCase):
         body = res.json()
         self.assertEqual(body["configured"], False)
         self.assertEqual(len(body["operations"]), 8)
+        self.assertEqual(body["tasks"], 0)
+        self.assertEqual(body["model_executions"], 0)
         text = res.text.lower()
         for leak in ("api_key", "bearer", "authorization", "secret"):
             self.assertNotIn(leak, text)
@@ -73,6 +75,12 @@ class IntelligenceApiTests(unittest.TestCase):
         self.assertTrue(body["data"]["not_executed"])
         task_id = body["task_id"]
         self.assertEqual(self.client.get(f"/api/intelligence/tasks/{task_id}").status_code, 200)
+        history = self.client.get("/api/intelligence/tasks", params={"project_id": self.repo["id"]})
+        self.assertEqual(history.status_code, 200, history.text)
+        self.assertEqual(history.json()["total"], 1)
+        item = history.json()["items"][0]
+        self.assertEqual(item["id"], task_id)
+        self.assertEqual(item["executions"][0]["execution_status"], "completed")
 
     def test_unknown_operation_is_rejected(self):
         res = self.client.post("/api/intelligence/tasks", json={"operation": "take_over_the_world"})

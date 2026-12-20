@@ -521,6 +521,13 @@ class Store:
             result.append(item)
         return result
 
+    def update_message_metadata(self, message_id: int, metadata: dict) -> bool:
+        cursor = self.db.execute(
+            "UPDATE ai_messages SET metadata = ? WHERE id = ?",
+            (_dumps(metadata), message_id),
+        )
+        return cursor.rowcount > 0
+
     # ------------------------------------------------------- remediation
     def create_proposal(self, *, finding_id: int | None, repository_id: int, provider: str, model: str, file: str, original: str, proposed: str, diff: str, rationale: str) -> dict:
         now = utcnow()
@@ -783,7 +790,28 @@ class Store:
                 "SELECT * FROM intelligence_tasks WHERE project_id = ? ORDER BY id DESC LIMIT ?",
                 (project_id, int(limit)),
             )
-        return [dict(row) for row in rows]
+        tasks = [dict(row) for row in rows]
+        for task in tasks:
+            task["executions"] = [
+                dict(r) for r in self.db.query(
+                    "SELECT * FROM model_executions WHERE task_id = ? ORDER BY id", (task["id"],)
+                )
+            ]
+            task["tool_calls"] = [
+                dict(r) for r in self.db.query(
+                    "SELECT * FROM intelligence_tool_calls WHERE task_id = ? ORDER BY id", (task["id"],)
+                )
+            ]
+        return tasks
+
+    def count_intelligence_tasks(self, *, project_id: int | None = None) -> int:
+        if project_id is None:
+            row = self.db.query_one("SELECT COUNT(*) AS count FROM intelligence_tasks")
+        else:
+            row = self.db.query_one(
+                "SELECT COUNT(*) AS count FROM intelligence_tasks WHERE project_id = ?", (project_id,)
+            )
+        return int(row["count"])
 
     # ------------------------------------------------------- security workers
     def create_security_worker(
